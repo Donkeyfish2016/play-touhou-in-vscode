@@ -1,0 +1,27 @@
+.vscode/**
+.vscode-test/**
+out/**
+node_modules/**
+src/**
+.gitignore
+.yarnrc
+esbuild.js
+vsc-extension-quickstart.md
+**/tsconfig.json
+**/eslint.config.mjs
+**/*.map
+**/*.ts
+**/.vscode-test.*
+
+# 用户资源不随扩展分发：.data、原作字体与音乐由用户目录提供
+# Runtime 可能位于 media/ 或 media/<gameId>/ 下。
+media/**/*.data
+media/**/*.ttc
+media/**/*.otf
+media/**/music/**
+media/**/bgm-ogg/**
+media/**/bgm/**
+
+# 开发时生成的根级字体表/脚本不需要随扩展分发（th08 Runtime 自带的 fonts/ 仍保留）
+/media/*.bin
+/media/make-font-tables.mjs
