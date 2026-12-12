@@ -156,6 +156,28 @@ export const TH13_ALT_MUSIC_TRACKS: MusicTrackLayout[] = [
     { name: 'th13_22b', offset: 472508744, loop: 1199440, length: 12769680 },
 ].map(track => ({ ...track, sampleRate: 22050 }));
 
+/** 官方 th14-content-layout.mjs。 */
+export const TH14_MUSIC_TRACKS: MusicTrackLayout[] = [
+    { name: 'th14_01', offset: 16, loop: 2862544, length: 20787040 },
+    { name: 'th14_02', offset: 20787056, loop: 1431744, length: 16328960 },
+    { name: 'th14_03', offset: 37116016, loop: 414080, length: 15806464 },
+    { name: 'th14_04', offset: 52922480, loop: 2696320, length: 17992304 },
+    { name: 'th14_05', offset: 70914784, loop: 368944, length: 19075552 },
+    { name: 'th14_06', offset: 89990336, loop: 983792, length: 25544080 },
+    { name: 'th14_07', offset: 115534416, loop: 2346816, length: 18686592 },
+    { name: 'th14_09', offset: 134221008, loop: 7280624, length: 32628304 },
+    { name: 'th14_10', offset: 166849312, loop: 5390560, length: 25375296 },
+    { name: 'th14_11', offset: 192224608, loop: 3661512, length: 25976864 },
+    { name: 'th14_12', offset: 218201472, loop: 926016, length: 23152464 },
+    { name: 'th14_14', offset: 241353936, loop: 3320064, length: 18044160 },
+    { name: 'th14_15', offset: 259398096, loop: 1161216, length: 40399744 },
+    { name: 'th14_16', offset: 299797840, loop: 525568, length: 14936992 },
+    { name: 'th14_17', offset: 314734832, loop: 3123264, length: 13558784 },
+    { name: 'th14_18', offset: 328293616, loop: 1838432, length: 25953984 },
+    { name: 'th14_19', offset: 354247600, loop: 2544832, length: 36842752 },
+    { name: 'th128_08', offset: 391090352, loop: 1879240, length: 6741184 },
+];
+
 /** 官方 th15-content-layout.mjs。 */
 export const TH15_MUSIC_TRACKS: MusicTrackLayout[] = [
     { name: 'th15_01', offset: 16, loop: 1198848, length: 26032976 },
@@ -458,6 +480,25 @@ export const GAMES: GameInfo[] = [
                 singleFile: 'thbgm.ogg',
                 // 主曲目 44100 Hz；13 首替代曲目是 22050 Hz，二者共享同一档案。
                 tracks: [...TH13_MUSIC_TRACKS, ...TH13_ALT_MUSIC_TRACKS],
+            },
+        },
+    },
+    {
+        id: 'th14',
+        title: '东方辉针城 ～ Double Dealing Character',
+        requiredFiles: ['th14.html', 'manifest.json', 'runtime-files.json',
+            'shell.mjs', 'th14-sdl.wasm', 'th14-sdl-single.wasm'],
+        dataHint: '需要 th14.dat（v1.00b 日版）；BGM 用 music/th14_*.ogg，或提供 thbgm.dat 自动转换',
+        adapter: 'directory-managed',
+        dataFile: 'th14.dat',
+        alternateDataFiles: ['th14.data'],
+        saveRoot: '/savesth14',
+        music: {
+            ogg: { pattern: /^th14_\d{2}[a-z]?\.ogg$/i, mount: '/music' },
+            archiveConversion: {
+                fileName: 'thbgm.dat', mount: '/music',
+                sampleRate: 44100, channels: 2, bits: 16,
+                tracks: TH14_MUSIC_TRACKS,
             },
         },
     },

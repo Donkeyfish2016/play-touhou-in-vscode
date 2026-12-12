@@ -1,7 +1,8 @@
 {
   "name": "play-touhou-in-vscode",
+  "publisher": "DonkeyFish",
   "displayName": "play-touhou-in-vscode",
-  "description": "在 VS Code 中运行 eagler-touhou 东方系列 Runtime（th06/th07/th08/th09/th10/th11/th12/th13/th15/th16/th17/th19/th20，用户自备原作数据、字体与音乐）",
+  "description": "基于eagler-touhou,在vscode中部分游玩TOUHOU系列游戏(的网页移植版)",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.145.0"
@@ -11,99 +12,153 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
-      "onCommand:touhou.play",
-      "onCommand:touhou.setGameDataDir",
-      "onCommand:touhou.setFontDir",
-      "onCommand:touhou.setMusicDir",
-      "onCommand:touhou.setReplayDir",
-      "onCommand:touhou.setFfmpegPath",
-      "onCommand:touhou.refreshSidebar",
-      "onWebviewPanel:touhou.gamePanel"
+    "onCommand:touhou.play",
+    "onCommand:touhou.setGameDataDir",
+    "onCommand:touhou.setFontDir",
+    "onCommand:touhou.setMusicDir",
+    "onCommand:touhou.setReplayDir",
+    "onCommand:touhou.setFfmpegPath",
+    "onCommand:touhou.refreshSidebar",
+    "onWebviewPanel:touhou.gamePanel"
   ],
   "contributes": {
-      "configuration": {
-          "title": "Touhou",
-          "properties": {
-              "touhou.gameDirs": {
-                  "type": "object",
-                  "default": {},
-                  "description": "按游戏 id 配置独立目录，例如 {\"th08\":{\"gameDataDir\":\"C:\\\\Games\\\\TH08\",\"fontDir\":\"C:\\\\fonts\",\"musicDir\":\"C:\\\\music\",\"replayDir\":\"C:\\\\replays\"}}。未设置的键回退到下面的旧版全局设置。",
-                  "additionalProperties": {
-                      "type": "object",
-                      "properties": {
-                          "gameDataDir": { "type": "string", "default": "" },
-                          "fontDir": { "type": "string", "default": "" },
-                          "musicDir": { "type": "string", "default": "" },
-                          "replayDir": { "type": "string", "default": "" }
-                      }
-                  }
+    "configuration": {
+      "title": "Touhou",
+      "properties": {
+        "touhou.gameDirs": {
+          "type": "object",
+          "default": {},
+          "description": "按游戏 id 配置独立目录，例如 {\"th08\":{\"gameDataDir\":\"C:\\\\Games\\\\TH08\",\"fontDir\":\"C:\\\\fonts\",\"musicDir\":\"C:\\\\music\",\"replayDir\":\"C:\\\\replays\"}}。未设置的键回退到下面的旧版全局设置。",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "gameDataDir": {
+                "type": "string",
+                "default": ""
               },
-              "touhou.gameDataDir": {
-                  "type": "string",
-                  "default": "",
-                  "description": "旧版全局回退：原作数据目录。优先使用 touhou.gameDirs[<gameId>].gameDataDir。"
+              "fontDir": {
+                "type": "string",
+                "default": ""
               },
-              "touhou.fontDir": {
-                  "type": "string",
-                  "default": "",
-                  "description": "旧版全局回退：字体目录（msgothic.ttc + Unifont）。优先使用 touhou.gameDirs[<gameId>].fontDir。"
+              "musicDir": {
+                "type": "string",
+                "default": ""
               },
-              "touhou.musicDir": {
-                  "type": "string",
-                  "default": "",
-                  "description": "旧版全局回退：音乐目录。优先使用 touhou.gameDirs[<gameId>].musicDir。"
-              },
-              "touhou.replayDir": {
-                  "type": "string",
-                  "default": "",
-                  "description": "旧版全局回退：Replay/存档目录。优先使用 touhou.gameDirs[<gameId>].replayDir。"
-              },
-              "touhou.ffmpegPath": {
-                  "type": "string",
-                  "default": "",
-                  "description": "本机 ffmpeg 可执行文件路径，用于把 thbgm.dat 转换为 OGG。留空时从环境变量 PATH 中查找 ffmpeg。"
+              "replayDir": {
+                "type": "string",
+                "default": ""
               }
+            }
           }
-      },
-      "viewsContainers": {
-          "activitybar": [
-              { "id": "touhou-sidebar", "title": "Touhou", "icon": "media/touhou.svg" }
-          ]
-      },
-      "views": {
-          "touhou-sidebar": [
-              { "id": "touhou.games", "name": "游戏" },
-              { "id": "touhou.resources", "name": "资源目录" }
-          ]
-      },
-      "commands": [
-          { "command": "touhou.play", "title": "开始游戏", "category": "Touhou" },
-          { "command": "touhou.setGameDataDir", "title": "设置游戏数据目录", "category": "Touhou" },
-          { "command": "touhou.setFontDir", "title": "设置字体目录", "category": "Touhou" },
-          { "command": "touhou.setMusicDir", "title": "设置音乐目录", "category": "Touhou" },
-          { "command": "touhou.setReplayDir", "title": "设置 Replay 导出目录", "category": "Touhou" },
-          { "command": "touhou.setFfmpegPath", "title": "设置 FFmpeg 路径", "category": "Touhou" },
-          { "command": "touhou.refreshSidebar", "title": "刷新侧栏", "category": "Touhou" }
-      ],
-      "menus": {
-          "view/title": [
-              {
-                  "command": "touhou.refreshSidebar",
-                  "when": "view == touhou.games || view == touhou.resources",
-                  "group": "navigation"
-              }
-          ],
-          "view/item/context": [
-              {
-                  "command": "touhou.play",
-                  "when": "view == touhou.games && viewItem == game",
-                  "group": "inline@1"
-              }
-          ]
-      },
-      "keybindings": [
-          { "command": "touhou.play", "key": "ctrl+alt+t", "mac": "cmd+alt+t" }
+        },
+        "touhou.gameDataDir": {
+          "type": "string",
+          "default": "",
+          "description": "旧版全局回退：原作数据目录。优先使用 touhou.gameDirs[<gameId>].gameDataDir。"
+        },
+        "touhou.fontDir": {
+          "type": "string",
+          "default": "",
+          "description": "旧版全局回退：字体目录（msgothic.ttc + Unifont）。优先使用 touhou.gameDirs[<gameId>].fontDir。"
+        },
+        "touhou.musicDir": {
+          "type": "string",
+          "default": "",
+          "description": "旧版全局回退：音乐目录。优先使用 touhou.gameDirs[<gameId>].musicDir。"
+        },
+        "touhou.replayDir": {
+          "type": "string",
+          "default": "",
+          "description": "旧版全局回退：Replay/存档目录。优先使用 touhou.gameDirs[<gameId>].replayDir。"
+        },
+        "touhou.ffmpegPath": {
+          "type": "string",
+          "default": "",
+          "description": "本机 ffmpeg 可执行文件路径，用于把 thbgm.dat 转换为 OGG。留空时从环境变量 PATH 中查找 ffmpeg。"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "touhou-sidebar",
+          "title": "Touhou",
+          "icon": "media/touhou.svg"
+        }
       ]
+    },
+    "views": {
+      "touhou-sidebar": [
+        {
+          "id": "touhou.games",
+          "name": "游戏"
+        },
+        {
+          "id": "touhou.resources",
+          "name": "资源目录"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "touhou.play",
+        "title": "开始游戏",
+        "category": "Touhou"
+      },
+      {
+        "command": "touhou.setGameDataDir",
+        "title": "设置游戏数据目录",
+        "category": "Touhou"
+      },
+      {
+        "command": "touhou.setFontDir",
+        "title": "设置字体目录",
+        "category": "Touhou"
+      },
+      {
+        "command": "touhou.setMusicDir",
+        "title": "设置音乐目录",
+        "category": "Touhou"
+      },
+      {
+        "command": "touhou.setReplayDir",
+        "title": "设置 Replay 导出目录",
+        "category": "Touhou"
+      },
+      {
+        "command": "touhou.setFfmpegPath",
+        "title": "设置 FFmpeg 路径",
+        "category": "Touhou"
+      },
+      {
+        "command": "touhou.refreshSidebar",
+        "title": "刷新侧栏",
+        "category": "Touhou"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "touhou.refreshSidebar",
+          "when": "view == touhou.games || view == touhou.resources",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "touhou.play",
+          "when": "view == touhou.games && viewItem == game",
+          "group": "inline@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "touhou.play",
+        "key": "ctrl+alt+t",
+        "mac": "cmd+alt+t"
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run package",
@@ -120,16 +175,17 @@
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.145.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
-    "typescript-eslint": "^8.61.1",
-    "eslint": "^10.5.0",
+    "@types/vscode": "^1.145.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.1",
+    "eslint": "^10.5.0",
     "npm-run-all": "^4.1.5",
     "typescript": "^6.0.3",
-    "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
+    "typescript-eslint": "^8.61.1"
   },
   "overrides": {
     "diff": "^8.0.4",

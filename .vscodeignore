@@ -23,5 +23,12 @@ media/**/bgm-ogg/**
 media/**/bgm/**
 
 # 开发时生成的根级字体表/脚本不需要随扩展分发（th08 Runtime 自带的 fonts/ 仍保留）
-/media/*.bin
-/media/make-font-tables.mjs
+media/*.bin
+media/make-font-tables.mjs
+
+fmt/**
+docs/**
+.github/**
+.vscode-test.mjs
+package-lock.json
+yarn.lock

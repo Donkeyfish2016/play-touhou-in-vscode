@@ -8,7 +8,6 @@ node_modules
 *media/th*
 *media/*.bin
 docs/
-README.md
 
 *.fmt
 *.dat
