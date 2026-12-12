@@ -28,6 +28,29 @@ export const TH08_MUSIC_TRACKS: MusicTrackLayout[] = [
     { name: 'th08_20', offset: 436048320, loop: 1104896, length: 13912704 },
 ];
 
+/** 官方 TH09 thbgm.fmt（44100 Hz / 双声道 / 16 bit）。 */
+export const TH09_MUSIC_TRACKS: MusicTrackLayout[] = [
+    { name: 'th09_00', offset: 16, loop: 873344, length: 12542720 },
+    { name: 'th09_00b', offset: 12542736, loop: 1924096, length: 23763968 },
+    { name: 'th09_00c', offset: 36306704, loop: 751872, length: 12417664 },
+    { name: 'th09_01', offset: 48724368, loop: 1509888, length: 28176384 },
+    { name: 'th09_02', offset: 76900752, loop: 833088, length: 22967616 },
+    { name: 'th09_05', offset: 99868368, loop: 1913856, length: 26221568 },
+    { name: 'th09_07', offset: 126089936, loop: 1798144, length: 29327360 },
+    { name: 'th07_09', offset: 155417296, loop: 746240, length: 24899328 },
+    { name: 'th07_10_b', offset: 180316624, loop: 2689024, length: 28060672 },
+    { name: 'th09_08_2', offset: 208377296, loop: 2817280, length: 31529472 },
+    { name: 'th09_09', offset: 239906768, loop: 2525440, length: 30044928 },
+    { name: 'th08_12', offset: 269951696, loop: 671744, length: 21338112 },
+    { name: 'th09_10', offset: 291289808, loop: 995328, length: 19341856 },
+    { name: 'th09_11', offset: 310631664, loop: 1076224, length: 44897280 },
+    { name: 'th09_12', offset: 355528944, loop: 1090816, length: 20756992 },
+    { name: 'th09_13', offset: 376285936, loop: 1898240, length: 28223488 },
+    { name: 'th09_14', offset: 404509424, loop: 398976, length: 8728320 },
+    { name: 'th09_15', offset: 413237744, loop: 3462784, length: 6762240 },
+    { name: 'th09_17', offset: 419999984, loop: 888320, length: 19835776 },
+];
+
 /** 官方 th10-content-layout.mjs 的 PCM 切分（顺序与 thbgm.dat 一致）。 */
 export const TH10_MUSIC_TRACKS: MusicTrackLayout[] = [
     { name: 'th10_02', offset: 16, loop: 3944448, length: 14875136 },
@@ -71,6 +94,67 @@ export const TH11_MUSIC_TRACKS: MusicTrackLayout[] = [
     { name: 'th11_19', offset: 340579208, loop: 5381088, length: 14921664 },
     { name: 'th10_17', offset: 355500872, loop: 1879240, length: 6741184 },
 ];
+
+/** TH12 thbgm.dat 的官方 PCM 切分（44100 Hz / 双声道 / 16 bit）。 */
+export const TH12_MUSIC_TRACKS: MusicTrackLayout[] = [
+    { name: 'th12_01', offset: 16, loop: 1015872, length: 10493952 },
+    { name: 'th12_00', offset: 10493968, loop: 2423040, length: 17719168 },
+    { name: 'th12_02', offset: 28213136, loop: 2850304, length: 16859392 },
+    { name: 'th12_04', offset: 45072528, loop: 561152, length: 19929600 },
+    { name: 'th12_05', offset: 65002128, loop: 2422016, length: 24384256 },
+    { name: 'th12_07', offset: 89386384, loop: 1237760, length: 23554816 },
+    { name: 'th12_08', offset: 112941200, loop: 1360896, length: 19251712 },
+    { name: 'th12_09', offset: 132192912, loop: 634880, length: 25343488 },
+    { name: 'th12_10', offset: 157536400, loop: 1520512, length: 22688896 },
+    { name: 'th12_13', offset: 180225296, loop: 3262976, length: 31157248 },
+    { name: 'th12_14', offset: 211382544, loop: 5178112, length: 37001600 },
+    { name: 'th12_16', offset: 248384144, loop: 577920, length: 17995904 },
+    { name: 'th12_17', offset: 266380048, loop: 2922228, length: 40541176 },
+    { name: 'th12_18', offset: 306921224, loop: 1290240, length: 32651264 },
+    { name: 'th12_19', offset: 339572488, loop: 1102848, length: 32792576 },
+    { name: 'th12_20', offset: 372365064, loop: 1098800, length: 9568128 },
+    { name: 'th12_21', offset: 381933192, loop: 937664, length: 20155168 },
+    { name: 'th10_17', offset: 402088360, loop: 1879240, length: 6741184 },
+];
+
+/** TH13 thbgm.dat 的 44100 Hz 主曲目 PCM 布局。 */
+export const TH13_MUSIC_TRACKS: MusicTrackLayout[] = [
+    { name: 'th13_00', offset: 16, loop: 3853696, length: 10812928 },
+    { name: 'th13_01', offset: 10812944, loop: 3044008, length: 19172208 },
+    { name: 'th13_03', offset: 39571256, loop: 716032, length: 14911744 },
+    { name: 'th13_04', offset: 61938872, loop: 398720, length: 18867776 },
+    { name: 'th13_06', offset: 90240536, loop: 343296, length: 12714688 },
+    { name: 'th13_07', offset: 109312568, loop: 2718496, length: 24583680 },
+    { name: 'th13_08', offset: 146188088, loop: 707904, length: 13650560 },
+    { name: 'th13_10', offset: 166663928, loop: 1606144, length: 27550976 },
+    { name: 'th13_11', offset: 207990392, loop: 1520000, length: 18306944 },
+    { name: 'th13_12', offset: 235450808, loop: 275504, length: 20617120 },
+    { name: 'th13_15', offset: 266376488, loop: 661504, length: 26787840 },
+    { name: 'th13_16', offset: 306558248, loop: 2833984, length: 19844512 },
+    { name: 'th13_17', offset: 336325016, loop: 2602200, length: 32563680 },
+    { name: 'th13_18', offset: 368888696, loop: 259584, length: 15528448 },
+    { name: 'th13_19', offset: 384417144, loop: 24170752, length: 26522624 },
+    { name: 'th13_20', offset: 410939768, loop: 1457280, length: 24019744 },
+    { name: 'th13_22', offset: 446969384, loop: 2398880, length: 25539360 },
+    { name: 'th128_08', offset: 485278424, loop: 1879240, length: 6741184 },
+];
+
+/** TH13 的 22050 Hz 替代曲目；与主曲目共用同一 thbgm.dat。 */
+export const TH13_ALT_MUSIC_TRACKS: MusicTrackLayout[] = [
+    { name: 'th13_01b', offset: 29985152, loop: 1522004, length: 9586104 },
+    { name: 'th13_03b', offset: 54483000, loop: 358016, length: 7455872 },
+    { name: 'th13_04b', offset: 80806648, loop: 199360, length: 9433888 },
+    { name: 'th13_06b', offset: 102955224, loop: 171648, length: 6357344 },
+    { name: 'th13_07b', offset: 133896248, loop: 1359248, length: 12291840 },
+    { name: 'th13_08b', offset: 159838648, loop: 353952, length: 6825280 },
+    { name: 'th13_10b', offset: 194214904, loop: 803072, length: 13775488 },
+    { name: 'th13_11b', offset: 226297336, loop: 760000, length: 9153472 },
+    { name: 'th13_12b', offset: 256067928, loop: 137752, length: 10308560 },
+    { name: 'th13_15b', offset: 293164328, loop: 330752, length: 13393920 },
+    { name: 'th13_16b', offset: 326402760, loop: 1416992, length: 9922256 },
+    { name: 'th13_20b', offset: 434959512, loop: 728640, length: 12009872 },
+    { name: 'th13_22b', offset: 472508744, loop: 1199440, length: 12769680 },
+].map(track => ({ ...track, sampleRate: 22050 }));
 
 /** 官方 th15-content-layout.mjs。 */
 export const TH15_MUSIC_TRACKS: MusicTrackLayout[] = [
@@ -136,6 +220,34 @@ export const TH17_MUSIC_TRACKS: MusicTrackLayout[] = [
     { name: 'th17_15', offset: 407959340, loop: 4389120, length: 9723648 },
     { name: 'th17_16', offset: 417682988, loop: 16085760, length: 20538880 },
     { name: 'th128_08', offset: 438221868, loop: 1879240, length: 6741184 },
+];
+
+/** 官方 TH19 thbgm.fmt（44100 Hz / 双声道 / 16 bit）。 */
+export const TH19_MUSIC_TRACKS: MusicTrackLayout[] = [
+    { name: 'th19_01', offset: 16, loop: 204800, length: 26493888 },
+    { name: 'th19_02', offset: 26493904, loop: 61696, length: 32503528 },
+    { name: 'th19_03', offset: 58997432, loop: 251168, length: 22169408 },
+    { name: 'th19_04', offset: 81166840, loop: 2313344, length: 17132672 },
+    { name: 'th19_05', offset: 98299512, loop: 290816, length: 19107840 },
+    { name: 'th19_06', offset: 117407352, loop: 643072, length: 22924288 },
+    { name: 'th19_07', offset: 140331640, loop: 2326592, length: 28216192 },
+    { name: 'th19_08', offset: 168547832, loop: 2317056, length: 30205952 },
+    { name: 'th19_09', offset: 198753784, loop: 274432, length: 29336064 },
+    { name: 'th19_10', offset: 228089848, loop: 250880, length: 24299136 },
+    { name: 'th19_11', offset: 252388984, loop: 1544448, length: 28184320 },
+    { name: 'th19_12', offset: 280573304, loop: 480768, length: 37802496 },
+    { name: 'th19_13', offset: 318375800, loop: 366208, length: 30320704 },
+    { name: 'th19_14', offset: 348696504, loop: 2687872, length: 22979584 },
+    { name: 'th19_15', offset: 371676088, loop: 491904, length: 17846400 },
+    { name: 'th19_16', offset: 389522488, loop: 127616, length: 30083072 },
+    { name: 'th19_17', offset: 419605560, loop: 2263680, length: 25405952 },
+    { name: 'th19_18', offset: 445011512, loop: 244096, length: 29609984 },
+    { name: 'th19_19', offset: 474621496, loop: 4169216, length: 40031744 },
+    { name: 'th19_20', offset: 514653240, loop: 247808, length: 44851200 },
+    { name: 'th19_21', offset: 559504440, loop: 320800, length: 5263136 },
+    { name: 'th19_22', offset: 564767576, loop: 13904384, length: 16118272 },
+    { name: 'th19_90', offset: 580885848, loop: 496128, length: 4730112 },
+    { name: 'th19_91', offset: 585615960, loop: 264672, length: 4497888 },
 ];
 
 /** 官方 th20-content-layout.mjs。 */
@@ -248,14 +360,24 @@ export const GAMES: GameInfo[] = [
             'th09.html', 'manifest.json', 'runtime-files.json',
             'shell.mjs', 'th09.wasm',
         ],
-        dataHint: '需要 th09.dat（或 th09.data）；BGM 用 music/*.ogg',
+        dataHint: '需要 th09.dat（或 th09.data）；可提供 thbgm.dat 自动转换',
         adapter: 'directory-managed',
         dataFile: 'th09.dat',
         alternateDataFiles: ['th09.data'],
         saveRoot: '/savesth09',
         music: {
-            // TH09 的曲目集包含 th07/th08 借用的文件名，运行时接受任意 /music/*.ogg。
-            ogg: { pattern: /\.ogg$/i, mount: '/music' },
+            ogg: {
+                pattern: /^(?:th09_(?:00b|00c|00|01|02|05|07|08_2|09|10|11|12|13|14|15|17)|th07_09|th07_10_b|th08_12)\.ogg$/i,
+                mount: '/music',
+            },
+            archiveConversion: {
+                fileName: 'thbgm.dat',
+                mount: '/music',
+                sampleRate: 44100,
+                channels: 2,
+                bits: 16,
+                tracks: TH09_MUSIC_TRACKS,
+            },
         },
     },
     {
@@ -279,6 +401,63 @@ export const GAMES: GameInfo[] = [
                 channels: 2,
                 bits: 16,
                 tracks: TH11_MUSIC_TRACKS,
+            },
+        },
+    },
+    {
+        id: 'th12',
+        title: '东方星莲船 ～ Undefined Fantastic Object',
+        requiredFiles: [
+            'th12.html', 'manifest.json', 'runtime-files.json',
+            'game.mjs', 'managed-shell.mjs', 'managed-data.mjs',
+            'core.mjs', 'core.wasm',
+        ],
+        dataHint: '需要 th12.dat（也接受 prepared th12.data）；BGM 用 music/th12_*.ogg（或 th10_17.ogg）',
+        adapter: 'directory-managed',
+        dataFile: 'th12.dat',
+        alternateDataFiles: ['th12.data'],
+        saveRoot: '/savesth12',
+        music: {
+            ogg: {
+                pattern: /^(?:th12_\d{2}|th10_17)\.ogg$/i,
+                mount: '/music',
+            },
+            archiveConversion: {
+                fileName: 'thbgm.dat',
+                mount: '/music',
+                sampleRate: 44100,
+                channels: 2,
+                bits: 16,
+                tracks: TH12_MUSIC_TRACKS,
+            },
+        },
+    },
+    {
+        id: 'th13',
+        title: '东方神灵庙 ～ Ten Desires',
+        requiredFiles: [
+            'th13.html', 'manifest.json', 'runtime-files.json',
+            'shell.mjs', 'th13-sdl.mjs', 'th13-sdl.wasm',
+            'resources.json', 'fonts/cp932.bin',
+        ],
+        dataHint: '需要 th13.dat（也接受 prepared th13.data）；BGM 需要单流 thbgm.ogg（可由 thbgm.dat 转换）',
+        adapter: 'directory-managed',
+        // 原始 th13.dat 不是 TH13PK01；Runtime 补丁会在内存里转换成等价 prepared 容器。
+        dataFile: 'th13.dat',
+        alternateDataFiles: ['th13.data'],
+        saveRoot: '/savesth13',
+        music: {
+            // TH13 原生音频只接受单流 /assets/thbgm.ogg，不是逐曲 OGG。
+            ogg: { pattern: /^thbgm\.ogg$/i, mount: '/assets' },
+            archiveConversion: {
+                fileName: 'thbgm.dat',
+                mount: '/music',
+                sampleRate: 44100,
+                channels: 2,
+                bits: 16,
+                singleFile: 'thbgm.ogg',
+                // 主曲目 44100 Hz；13 首替代曲目是 22050 Hz，二者共享同一档案。
+                tracks: [...TH13_MUSIC_TRACKS, ...TH13_ALT_MUSIC_TRACKS],
             },
         },
     },
@@ -360,6 +539,32 @@ export const GAMES: GameInfo[] = [
                 channels: 2,
                 bits: 16,
                 tracks: TH17_MUSIC_TRACKS,
+            },
+        },
+    },
+    {
+        id: 'th19',
+        title: '东方兽王园 ～ Unfinished Dream of All Living Ghost',
+        requiredFiles: [
+            'th19.html', 'manifest.json', 'runtime-files.json',
+            'shell.mjs', 'th19.mjs', 'th19.wasm',
+        ],
+        dataHint: '需要 TH19 1.10c 的 th19.dat；可提供 thbgm.dat 自动转换',
+        adapter: 'directory-managed',
+        dataFile: 'th19.dat',
+        saveRoot: '/savesth19',
+        music: {
+            ogg: {
+                pattern: /^th19_(?:\d{2}|90|91)\.ogg$/i,
+                mount: '/music',
+            },
+            archiveConversion: {
+                fileName: 'thbgm.dat',
+                mount: '/music',
+                sampleRate: 44100,
+                channels: 2,
+                bits: 16,
+                tracks: TH19_MUSIC_TRACKS,
             },
         },
     },

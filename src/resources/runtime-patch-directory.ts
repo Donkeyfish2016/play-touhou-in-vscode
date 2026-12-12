@@ -4,6 +4,9 @@ import * as path from 'path';
 import { GameInfo } from '../types';
 import { DIRECTORY_RUNTIME_PATCH_VERSION } from '../constants';
 import { hashString, isFile } from '../utils';
+import {
+    TH13_ARCHIVE_HELPER, TH13_CONTENT_MODULE, TH13_CONTENT_SOURCE, patchTh13Shell,
+} from './th13-runtime';
 
 /**
  * 目录式 Runtime（th08+）在官方启动器里以 iframe + 父窗口 DATA provider 运行。
@@ -88,6 +91,54 @@ export function patchDirectoryHost(source: string): string {
     return patched;
 }
 
+/**
+ * TH12 不使用 shell.mjs，而是由 managed-shell.mjs 安装协议层。
+ * 官方版本运行在 Launcher 的同源 iframe 中；顶层 Webview 中把 parent 换成自身，
+ * query 从页面注入的全局变量读取，消息 targetOrigin 用 '*'。
+ */
+export function patchTh12ManagedShell(source: string): string {
+    if (!/new URL\(environment\.location\.href\)\.searchParams\.get\('runtimeEpoch'\)/.test(source)) {
+        throw new Error('TH12 managed-shell.mjs 不兼容：未找到 runtimeEpoch 查询解析');
+    }
+    let patched = source
+        .replace(/new URL\(environment\.location\.href\)\.searchParams\.get\('runtimeEpoch'\)/g,
+            "new URLSearchParams(globalThis.__touhouRuntimeQuery||'').get('runtimeEpoch')")
+        .replace(/environment\.parent\.postMessage/g, 'environment.postMessage')
+        .replace(/,environment\.location\.origin\)/g, ",'*')")
+        .replace(/event\.source\s*!==\s*environment\.parent/g, 'event.source!==environment')
+        .replace(/environment\.parent\s*===\s*environment/g, 'false');
+    // 顶层页面没有可用的 parent；还有残留引用说明构建结构与补丁不符。
+    if (/environment\.parent/.test(patched)) {
+        throw new Error('TH12 managed-shell.mjs 仍有未处理的 parent 引用');
+    }
+    return patched;
+}
+
+/**
+ * TH12 的 RuntimeAssets 用 location.href / parent 解析资源与 DATA provider。
+ * 顶层 Webview 中基准改为 <base>，query 改为注入的全局变量，provider 指向自身；
+ * 共享字体是 blob: URL，因此资源同源检查要像 eagler-host 一样放行 blob。
+ */
+export function patchTh12ManagedData(source: string): string {
+    if (!/this\.base\s*=\s*environment\.location\.href/.test(source)) {
+        throw new Error('TH12 managed-data.mjs 不兼容：未找到资源基准');
+    }
+    let patched = source
+        .replace(/this\.base\s*=\s*environment\.location\.href/g,
+            'this.base=environment.document?.baseURI||environment.location.href')
+        .replace(/this\.query\s*=\s*new URL\(this\.base\)\.searchParams/g,
+            "this.query=new URLSearchParams(globalThis.__touhouRuntimeQuery||'')")
+        .replace(/parentWindow\s*=\s*environment\.parent/g, 'parentWindow=environment')
+        .replace(/parentWindow\s*===\s*environment/g, 'false')
+        .replace(
+            /if\s*\(\s*url\.origin\s*!==\s*origin\s*\|\|\s*!\s*\[\s*'http:'\s*,\s*'https:'\s*,\s*'blob:'\s*\]\.includes\(\s*url\.protocol\s*\)\s*\)\s*throw\s+Error\('附加资源来源无效'\);/g,
+            "if(!['http:','https:','blob:'].includes(url.protocol)||(url.protocol!=='blob:'&&url.origin!==origin))throw Error('附加资源来源无效');");
+    if (/environment\.parent/.test(patched)) {
+        throw new Error('TH12 managed-data.mjs 仍有未处理的 parent 引用');
+    }
+    return patched;
+}
+
 /** 编排上面俩文件的修改 + 缓存 */
 export async function preparePatchedDirectoryRuntime(
     context: vscode.ExtensionContext,
@@ -116,13 +167,39 @@ export async function preparePatchedDirectoryRuntime(
     await fs.promises.mkdir(path.dirname(cacheRoot), { recursive: true });
     await fs.promises.rm(temporary, { recursive: true, force: true });
     try {
-        // 3.1 复制整个 Runtime 然后打俩注入
+        // 3.1 复制整个 Runtime 然后打补丁
         await fs.promises.cp(runtimeDir.fsPath, temporary, { recursive: true });
         const shellPath = path.join(temporary, 'shell.mjs');
-        const hostPath = path.join(temporary, 'eagler-host.mjs');
-        await fs.promises.writeFile(shellPath,
-            patchDirectoryShell(await fs.promises.readFile(shellPath, 'utf8')));
+        // TH12 没有 shell.mjs，协议层和 DATA 资源都在 managed-shell.mjs / managed-data.mjs 中。
+        const managedShellPath = path.join(temporary, 'managed-shell.mjs');
+        const managedDataPath = path.join(temporary, 'managed-data.mjs');
+        if (isFile(shellPath)) {
+            let shellSource = await fs.promises.readFile(shellPath, 'utf8');
+            if (game.id === 'th13') {
+                // TH13 原生只认 TH13PK01；在浏览器内把原始 th13.dat 转成等价容器。
+                // 音乐单流由扩展的 thbgm.dat 转换路径生成，Runtime 不拼接逐曲 OGG。
+                const archiveReader = path.join(
+                    context.extensionUri.fsPath, 'media', 'th12', 'touhou-archive.mjs');
+                if (!isFile(archiveReader)) {
+                    throw new Error('TH13 补丁缺少 THA1 档案读取器 media/th12/touhou-archive.mjs');
+                }
+                await fs.promises.copyFile(
+                    archiveReader, path.join(temporary, TH13_ARCHIVE_HELPER));
+                await fs.promises.writeFile(
+                    path.join(temporary, TH13_CONTENT_MODULE), TH13_CONTENT_SOURCE);
+                shellSource = patchTh13Shell(shellSource);
+            }
+            await fs.promises.writeFile(shellPath, patchDirectoryShell(shellSource));
+        } else if (isFile(managedShellPath) && isFile(managedDataPath)) {
+            await fs.promises.writeFile(managedShellPath,
+                patchTh12ManagedShell(await fs.promises.readFile(managedShellPath, 'utf8')));
+            await fs.promises.writeFile(managedDataPath,
+                patchTh12ManagedData(await fs.promises.readFile(managedDataPath, 'utf8')));
+        } else {
+            throw new Error('目录式 Runtime 既没有 shell.mjs，也没有 TH12 的 managed-shell.mjs / managed-data.mjs');
+        }
         // th09/th15/th17 的 shell 自带 managed data 与资源下载器，没有 eagler-host.mjs。
+        const hostPath = path.join(temporary, 'eagler-host.mjs');
         if (isFile(hostPath)) {
             await fs.promises.writeFile(hostPath,
                 patchDirectoryHost(await fs.promises.readFile(hostPath, 'utf8')));

@@ -19,6 +19,8 @@ export interface MusicTrackLayout {
     offset: number;
     loop: number;
     length: number;
+    /** 该曲目的原始采样率；缺省使用 MusicArchiveConversion.sampleRate。 */
+    sampleRate?: number;
 }
 
 /**
@@ -34,6 +36,11 @@ export interface MusicArchiveConversion {
     channels: number;
     bits: number;
     tracks: MusicTrackLayout[];
+    /**
+     * 额外生成一条连续 OGG（例如 TH13 的 thbgm.ogg）。
+     * 某些 Runtime 不接受逐曲文件，只接受覆盖整个 thbgm.dat PCM 的单流。
+     */
+    singleFile?: string;
 }
 
 /**

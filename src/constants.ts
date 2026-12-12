@@ -11,7 +11,7 @@ export const DATA_MANIFEST = '.touhou-data.json';
 /** .data 清单的 schema 标识，防止旧缓存被复用 */
 export const DATA_SCHEMA = 'touhou-vscode/game-data/1';
 /** 目录式 Runtime 的宿主补丁版本；补丁逻辑变化时递增。 */
-export const DIRECTORY_RUNTIME_PATCH_VERSION = 4;
+export const DIRECTORY_RUNTIME_PATCH_VERSION = 8;
 /** thbgm.dat → OGG 缓存版本；转换布局或编码参数变化时递增。 */
 export const MUSIC_CONVERSION_VERSION = 1;
 

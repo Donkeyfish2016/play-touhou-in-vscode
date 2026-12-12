@@ -69,6 +69,10 @@ export async function readOggInfo(filePath: string): Promise<OggInfo | undefined
     }
 }
 
+function trackSampleRate(conversion: MusicArchiveConversion, track: MusicTrackLayout): number {
+    return track.sampleRate ?? conversion.sampleRate;
+}
+
 /** 每个规范音轨都有对应 OGG，且帧数与原作 PCM 完全一致。 */
 export async function hasCompleteOggSet(
     dirs: vscode.Uri[],
@@ -88,7 +92,7 @@ export async function hasCompleteOggSet(
         // 3. 找到了就进行校验
         const info = await readOggInfo(file);
         if (!info
-            || info.sampleRate !== conversion.sampleRate
+            || info.sampleRate !== trackSampleRate(conversion, track)
             || info.channels !== conversion.channels
             || info.frames !== expectedFrames) {
             return false;
@@ -159,7 +163,7 @@ export function encodeOggTrack(
         const child = spawn(getFfmpegCommand(), [
             '-hide_banner', '-loglevel', 'error',
             '-f', 's16le',                              // 输入格式 = 有符号 16 位小端裸 PCM
-            '-ar', String(conversion.sampleRate),       // 采样率
+            '-ar', String(trackSampleRate(conversion, track)), // 该曲目的原始采样率
             '-ac', String(conversion.channels),         // 声道数
             '-i', 'pipe:0',                             // 从 stdin 读
             '-c:a', 'libvorbis',                        // 编码器 = Vorbis
@@ -207,6 +211,129 @@ export function encodeOggTrack(
         input.on('error', fail);
         input.pipe(child.stdin);
     });
+}
+
+/**
+ * 把 thbgm.dat 的整段 PCM 编码成一条连续 OGG。
+ * TH13 这类 Runtime 会校验单流的总 PCM 帧数，逐曲 OGG 不能直接使用。
+ */
+export function encodeOggArchive(
+    archivePath: string,
+    conversion: MusicArchiveConversion,
+    totalBytes: number,
+    outputPath: string,
+): Promise<void> {
+    return new Promise((resolve, reject) => {
+        const child = spawn(getFfmpegCommand(), [
+            '-hide_banner', '-loglevel', 'error',
+            '-f', 's16le',
+            '-ar', String(conversion.sampleRate),
+            '-ac', String(conversion.channels),
+            '-i', 'pipe:0',
+            '-c:a', 'libvorbis',
+            '-q:a', '5',
+            '-f', 'ogg',
+            'pipe:1',
+        ], { windowsHide: true });
+        const chunks: Buffer[] = [];
+        let stderr = '';
+        let settled = false;
+        const fail = (error: Error): void => {
+            if (settled) { return; }
+            settled = true;
+            reject(error);
+        };
+        child.on('error', fail);
+        child.stdin.on('error', () => undefined);
+        child.stdout.on('data', (chunk: Buffer) => chunks.push(chunk));
+        child.stderr.on('data', (chunk: Buffer) => {
+            if (stderr.length < 8192) { stderr += chunk.toString(); }
+        });
+        child.on('close', (code: number | null) => {
+            if (settled) { return; }
+            if (code !== 0) {
+                fail(new Error(`ffmpeg 编码连续 OGG 失败（${code}）：${stderr.trim()}`));
+                return;
+            }
+            const bytes = Buffer.concat(chunks);
+            if (bytes.length === 0) {
+                fail(new Error('ffmpeg 编码连续 OGG 返回空文件'));
+                return;
+            }
+            settled = true;
+            fs.promises.writeFile(outputPath, bytes).then(resolve, reject);
+        });
+        // 原作 PCM 可能从文件头 0 开始有少量头字节；整段编码能保证
+        // thbgm.fmt 中的 offset 与解码后的 PCM 帧一一对应。
+        // TH13 的 22050 Hz 曲目仍按原字节写入这条 44100 Hz 流，
+        // Runtime 会根据 fmt 的 rate 在播放时保持原曲时长。
+        const input = fs.createReadStream(archivePath, {
+            start: 0,
+            end: Math.max(0, totalBytes - 1),
+        });
+        input.on('error', fail);
+        input.pipe(child.stdin);
+    });
+}
+
+function singleOutputName(game: GameInfo, conversion: MusicArchiveConversion): string | undefined {
+    // TH13 的 Runtime 原生只接受 /assets/thbgm.ogg；布局补上后自动生成。
+    return conversion.singleFile ?? (game.id === 'th13' ? 'thbgm.ogg' : undefined);
+}
+
+/**
+ * 确保存在与 thbgm.fmt 总帧数匹配的单流 OGG。
+ * 逐曲转换仍保留；这里额外生成 Runtime 实际打开的文件。
+ */
+async function ensureSingleArchive(
+    game: GameInfo,
+    conversion: MusicArchiveConversion,
+    archivePath: string,
+    destination: string,
+): Promise<boolean> {
+    const name = singleOutputName(game, conversion);
+    if (!name) { return true; }
+    const target = path.join(destination, name);
+    const totalBytes = conversion.tracks.reduce(
+        (max, track) => Math.max(max, track.offset + track.length), 0);
+    const bytesPerFrame = conversion.channels * (conversion.bits / 8);
+    const expectedFrames = totalBytes / bytesPerFrame;
+    const old = await readOggInfo(target);
+    if (old
+        && old.sampleRate === conversion.sampleRate
+        && old.channels === conversion.channels
+        && old.frames === expectedFrames) {
+        return true;
+    }
+    if (!hasFfmpeg()) {
+        warnMusicOnce(
+            `${game.id}:ffmpeg-single`,
+            `${game.id} 需要单流 OGG，但找不到 ffmpeg（当前使用 ${getFfmpegCommand()}）。`);
+        return false;
+    }
+    const temporary = path.join(
+        destination, `.${name}.tmp-${process.pid}-${Date.now()}`);
+    try {
+        await fs.promises.rm(temporary, { force: true });
+        await encodeOggArchive(archivePath, conversion, totalBytes, temporary);
+        const info = await readOggInfo(temporary);
+        if (!info
+            || info.sampleRate !== conversion.sampleRate
+            || info.channels !== conversion.channels
+            || info.frames !== expectedFrames) {
+            throw new Error(
+                `${name} 的帧数与 thbgm.fmt 不符`
+                + `（${info?.frames ?? '未知'}/${expectedFrames}）。`);
+        }
+        await fs.promises.rm(target, { force: true });
+        await fs.promises.rename(temporary, target);
+        log(`${game.id}: 已生成连续 OGG ${target}`);
+        return true;
+    } catch (e) {
+        await fs.promises.rm(temporary, { force: true }).catch(() => undefined);
+        warn(`${game.id}: 生成连续 OGG 失败:`, e);
+        return false;
+    }
 }
 
 /** OGG 转换结果写入配置的音乐目录；未配置时优先已有音乐子目录，其次档案目录。 */
@@ -297,7 +424,7 @@ export async function convertMusicArchive(
             if (existing) {
                 const info = await readOggInfo(existing);
                 if (info
-                    && info.sampleRate === conversion.sampleRate
+                    && info.sampleRate === trackSampleRate(conversion, track)
                     && info.channels === conversion.channels
                     && info.frames === expectedFrames) {
                     continue;
@@ -316,7 +443,7 @@ export async function convertMusicArchive(
             await encodeOggTrack(archivePath, track, activeTemporary, conversion);
             const info = await readOggInfo(activeTemporary);
             if (!info
-                || info.sampleRate !== conversion.sampleRate
+                || info.sampleRate !== trackSampleRate(conversion, track)
                 || info.channels !== conversion.channels
                 || info.frames !== expectedFrames) {
                 throw new Error(
@@ -329,7 +456,9 @@ export async function convertMusicArchive(
             activeTemporary = undefined;
             converted++;
         }
-        // 6. 写清单
+        // 6. Runtime 需要单流时，额外生成一条连续 OGG；逐曲文件仍保留。
+        await ensureSingleArchive(game, conversion, archivePath, destination);
+        // 7. 写清单
         await fs.promises.writeFile(path.join(destination, '.touhou-music.json'), JSON.stringify({
             schema: 'touhou-vscode/music-conversion/1',
             version: MUSIC_CONVERSION_VERSION,
@@ -343,7 +472,7 @@ export async function convertMusicArchive(
         log(`${game.id}: 已从 ${path.basename(archivePath)} 转换 ${converted} 首 OGG 音乐到 ${destination}`);
         return destination;
     } catch (e) {
-        // 7. 异常时清理残留
+        // 8. 异常时清理残留
         if (activeTemporary) {
             await fs.promises.rm(activeTemporary, { force: true }).catch(() => undefined);
         }
@@ -386,9 +515,31 @@ export async function prepareArchiveMusic(
             ...dirs.filter(dir => path.resolve(dir.fsPath) !== path.resolve(destination)),
         ]
         : dirs;
-    // 3. 已经有了，直接返回
+    // 2.1 已经提供了符合总帧数的单流 thbgm.ogg 时无需再转换。
+    const singleName = singleOutputName(game, conversion);
+    if (singleName) {
+        const totalBytes = conversion.tracks.reduce(
+            (max, track) => Math.max(max, track.offset + track.length), 0);
+        const expectedFrames = totalBytes / (conversion.channels * (conversion.bits / 8));
+        for (const dir of scanDirs) {
+            const file = findFileInDir(dir.fsPath, singleName);
+            if (!file) { continue; }
+            const info = await readOggInfo(file);
+            if (info
+                && info.sampleRate === conversion.sampleRate
+                && info.channels === conversion.channels
+                && info.frames === expectedFrames) {
+                log(`${game.id}: 已找到可用的连续 OGG ${singleName}`);
+                return destinationOutside ? destination : undefined;
+            }
+        }
+    }
+    // 3. 逐曲 OGG 已齐全时，仍要确保 TH13 这类 Runtime 需要的单流文件存在。
     if (await hasCompleteOggSet(scanDirs, conversion)) {
         log(`${game.id}: 已找到完整且帧数匹配的 OGG 音乐`);
+        if (archivePath) {
+            await ensureSingleArchive(game, conversion, archivePath, destination!);
+        }
         return destinationOutside ? destination : undefined;
     }
     if (!archivePath) {
