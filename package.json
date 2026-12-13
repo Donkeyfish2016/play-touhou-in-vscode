@@ -1,9 +1,15 @@
 {
   "name": "play-touhou-in-vscode",
   "publisher": "DonkeyFish",
+  "icon": "media/icon.png",
   "displayName": "play-touhou-in-vscode",
   "description": "基于eagler-touhou,在vscode中部分游玩TOUHOU系列游戏(的网页移植版)",
-  "version": "0.0.1",
+  "version": "1.0",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Donkeyfish2016/play-touhou-in-vscode.git"
+  },
   "engines": {
     "vscode": "^1.145.0"
   },
@@ -133,7 +139,8 @@
       {
         "command": "touhou.refreshSidebar",
         "title": "刷新侧栏",
-        "category": "Touhou"
+        "category": "Touhou", 
+        "icon": "$(refresh)"
       }
     ],
     "menus": {
@@ -155,8 +162,8 @@
     "keybindings": [
       {
         "command": "touhou.play",
-        "key": "ctrl+alt+t",
-        "mac": "cmd+alt+t"
+        "key": "ctrl+t ctrl+h",
+        "mac": "cmd+t ctrl+h"
       }
     ]
   },

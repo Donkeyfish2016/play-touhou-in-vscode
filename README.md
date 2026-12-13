@@ -1,6 +1,8 @@
 # play-touhou-in-vscode
 
-本插件能够在提供必须游戏文件的前提下，于 vscode 中部分游玩 TOUHOU 系列游戏（的网页移植版）。该项目完全基于 [eagler-touhou](https://github.com/Ritosa2333/eagler-touhou)，“既然是网页移植那就肯定有办法在 vscode 里面跑”，抱着这样的想法在 AI 大人的全面指导下制作了这个插件。本插件逻辑结构可大致分为六层：数据声明 -> 配置读取 -> 资源解析（游戏DAT、字体、音乐）-> HTML构建（适配规则注入）-> GamePanel构建 -> 接线启动。仓库未上传各作的 eagler-touhou 构建产物，但它们被携带进了 vsix。注意与需求如下：
+本插件能够在提供必须游戏文件的前提下，于 vscode 中游玩部分 TOUHOU 系列游戏（的网页移植版）。该项目完全基于 [eagler-touhou](https://github.com/Ritosa2333/eagler-touhou)，“既然是网页移植那就肯定有办法在 vscode 里面跑”，抱着这样的想法在 AI 大人的全面指导下制作了这个插件。本插件逻辑结构可大致分为六层：数据声明 -> 配置读取 -> 资源解析（游戏DAT、字体、音乐）-> HTML构建（适配规则注入）-> GamePanel构建 -> 接线启动。仓库未上传各作的 eagler-touhou 构建产物，但它们被携带进了 vsix。注意与需求如下：
+
+![演示](./media/example.gif)
 
 #### 字体说明
 需要用户在各作字体目录下准备 `msgothic.ttc` 和 `unifont-15.1.05.otf` 字体文件。这两个字体文件的一种获取方式如下 [msgothic.ttc](https://github.com/FSKiller/Microsoft-Fonts/blob/main/msgothic.ttc)、[unifont-15.1.05.otf](https://mirrors.sjtug.sjtu.edu.cn/gnu/unifont/unifont-15.1.05/unifont-15.1.05.otf)。Runtime 打包的派生字符表由 `media\make-font-tables.mjs` 生成并由插件提供。
@@ -8,21 +10,20 @@
 #### 音乐说明
 所有游戏均支持符合要求的逐曲 .ogg 文件。对于除 TH06 外的所有游戏，用户可提供 thbgm.dat 文件，并在设置机子 [FFmepg](https://www.gyan.dev/ffmpeg/builds/) 路径（插件配置或机子环境变量）的情况下，由插件进行 thbgm.dat 到符合要求的音乐文件（通常为逐曲 .ogg；TH07 直接使用 thbgm.dat 不额外生成；TH13 为 thbgm.ogg，我想可能是灵界的原因）。TH06 支持用户提供游戏原生 .wav 或者 .ogg 音乐文件。
 
-#### 存档说明
-插件会在每次启动时尝试从设置的存档目录中加载存档文件，并在游戏退出时将存档文件写入设置的存档目录中。存档文件包含 score.dat、replay文件等。
+#### 数据与存档说明
+插件会在每次启动时尝试从设置的存档目录中加载存档文件，并在游戏退出时将存档文件写入设置的存档目录中。存档文件包含 score.dat、replay文件等。游戏数据需由用户提供，请确保提供的th*.dat文件与系列适配。
 
 #### TH06
 
-本作移植属 single-file 型，要求用户在数据目录下提供**日文原版的六个紅魔郷*.DAT**，若需要音乐，还需在音乐目录下提供原作音乐的 **wav 或 ogg** 文件(对于homo乡来讲至少wav的获取并不困难)。
+本作移植属 single-file 型，要求用户在数据目录下提供**日文原版的六个紅魔郷\*.DAT**，若需要音乐，还需在音乐目录下提供原作音乐的 **wav 或 ogg** 文件(对于homo乡来讲至少wav的获取并不困难)。
 
 插件包含的由 eagler-touhou 构建得到的运行时文件如下表，详细构建指南及许可证(GPL-3.0)请参考 [eagler-touhou TH06](https://github.com/Ritosa2333/eagler-touhou/tree/main/ports/th06)。本作在 eagler-touhou 已被标记为适配完成。
 
-| Runtime | 职能 |
+| Runtime 文件 | 职能 |
 | --- | --- |
 | `th06.html` | TH06 单文件 Emscripten 页面入口。 |
 | `th06.js` | Emscripten loader、资源装载和 Wasm 启动胶水。 |
 | `th06.wasm` | TH06 游戏逻辑及编译后的移植产物。 |
-
 
 #### TH07
 
@@ -276,7 +277,7 @@
 
 本作移植属 directory-managed 型，要求用户提供**日文原版 v1.10c 的th19.dat**（请注意必须是 v1.10c 版本，也就是血枪削了之后、虚无王坝不再的版本，否则会有很多奇异的问题），更新补丁可在[这里](https://touhou-project.news/news/11998/#1)获取。若需要音乐，还需提供原作音乐的 **thbgm.dat** 文件，插件会使用 FFmpeg 将其转换为逐曲 ogg。本作曲目布局表来源于 thbgm.fmt 解析构造。本作在 eagler-touhou 已被标记为还原、适配、增强均正在进行。
 
-插件包含的由 eagler-touhou 构建得到的运行时文件如下表，详细构建指南请参考 [eagler-touhou TH19](https://github.com/Ritosa2333/eagler-touhou/tree/main/ports/th19)。游玩时发现对话时按住Z或Ctrl无法快进，不确定是否是偶然情况。
+插件包含的由 eagler-touhou 构建得到的运行时文件如下表，详细构建指南请参考 [eagler-touhou TH19](https://github.com/Ritosa2333/eagler-touhou/tree/main/ports/th19)。游玩时发现对话时按住Z或Ctrl无法快进（结局也不行），且故事模式打魔理沙的关卡背景可能在本关内常暗，不确定是否是bug或偶然情况。
 
 | Runtime 文件 | 职能 |
 | --- | --- |

@@ -32,3 +32,5 @@ docs/**
 .vscode-test.mjs
 package-lock.json
 yarn.lock
+
+media/*.gif

@@ -27,9 +27,9 @@ export class ResourcesProvider implements vscode.TreeDataProvider<ResNode> {
     getChildren(el?: ResNode): ResNode[] {
         if (el) { return el.children ?? []; }
         return [
-            this.gameResources(), // 内置 Runtime 文件清单(只读)
             this.ffmpegNode(), // FFmpeg 状态
             ...GAMES.map(game => this.gameSection(game)), // 每个游戏的资源配置树
+            this.gameResources(), // 内置 Runtime 文件清单(只读)
         ];
     }
 
@@ -75,7 +75,7 @@ export class ResourcesProvider implements vscode.TreeDataProvider<ResNode> {
                     .map(f => this.fileNode(vscode.Uri.joinPath(runtimeDir, ...f.split('/')))),
             });
         }
-        const item = new vscode.TreeItem('Runtime（扩展 media 目录）', vscode.TreeItemCollapsibleState.Expanded);
+        const item = new vscode.TreeItem('Runtime（扩展 media 目录）', vscode.TreeItemCollapsibleState.Collapsed);
         item.iconPath = new vscode.ThemeIcon('folder');
         item.tooltip = media.fsPath;
         return { item, children };

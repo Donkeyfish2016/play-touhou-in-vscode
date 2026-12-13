@@ -139,6 +139,21 @@ export function patchTh12ManagedData(source: string): string {
     return patched;
 }
 
+/**
+ * TH19 的持久化不只有 scoreth19.dat：原生进度写在
+ * th19-progress-xxxxxxxx.bin / th19-notices-xxxxxxxx.bin /
+ * th19-character-clear.bin，原版兼容备份是 scoreth19bak.dat。
+ * 原 shell 的 path() 白名单没有这些文件，导致 list 永远为空。
+ */
+export function patchTh19Shell(source: string): string {
+    const oldPattern = "/^(?:scoreth19\\.dat|th19\\.cfg|replay\\/th19_(?:\\d{2}|ud[a-z0-9]{4})\\.rpy)$/";
+    const newPattern = "/^(?:scoreth19(?:bak)?\\.dat|th19\\.cfg|th19-(?:progress|notices)-[a-f0-9]{8}\\.bin|th19-character-clear\\.bin|replay\\/th19_(?:\\d{2}|ud[a-z0-9]{4})\\.rpy)$/";
+    if (!source.includes(oldPattern)) {
+        throw new Error('TH19 shell.mjs 不兼容：未找到存档路径白名单');
+    }
+    return source.replace(oldPattern, newPattern);
+}
+
 /** 编排上面俩文件的修改 + 缓存 */
 export async function preparePatchedDirectoryRuntime(
     context: vscode.ExtensionContext,
@@ -188,6 +203,9 @@ export async function preparePatchedDirectoryRuntime(
                 await fs.promises.writeFile(
                     path.join(temporary, TH13_CONTENT_MODULE), TH13_CONTENT_SOURCE);
                 shellSource = patchTh13Shell(shellSource);
+            }
+            if (game.id === 'th19') {
+                shellSource = patchTh19Shell(shellSource);
             }
             await fs.promises.writeFile(shellPath, patchDirectoryShell(shellSource));
         } else if (isFile(managedShellPath) && isFile(managedDataPath)) {
