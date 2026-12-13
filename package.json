@@ -4,7 +4,7 @@
   "icon": "media/icon.png",
   "displayName": "play-touhou-in-vscode",
   "description": "基于eagler-touhou,在vscode中部分游玩TOUHOU系列游戏(的网页移植版)",
-  "version": "1.0",
+  "version": "1.0.0",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
